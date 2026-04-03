@@ -24,6 +24,7 @@
 /storage/logs/*.log
 /bootstrap/cache/*.php
 /bootstrap/cache/*.json
+/manutencore
 /vendor
 Homestead.json
 Homestead.yaml
