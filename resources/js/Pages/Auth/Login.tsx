@@ -1,110 +1,140 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
+﻿import Checkbox from "@/Components/Checkbox"
+import InputError from "@/Components/InputError"
+import InputLabel from "@/Components/InputLabel"
+import PrimaryButton from "@/Components/PrimaryButton"
+import TextInput from "@/Components/TextInput"
+import GuestLayout from "@/Layouts/GuestLayout"
+import { Head, Link, useForm } from "@inertiajs/react"
+import { FormEventHandler } from "react"
 
-export default function Login({
-    status,
-    canResetPassword,
-}: {
-    status?: string;
-    canResetPassword: boolean;
-}) {
-    const { data, setData, post, processing, errors, reset } = useForm({
-        email: '',
-        password: '',
-        remember: false as boolean,
-    });
+type DemoAccess = {
+  label: string
+  email: string
+  password: string
+}
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
+type LoginProps = {
+  status?: string
+  canResetPassword: boolean
+  demoAccess?: DemoAccess | null
+}
 
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
-    };
+const copy = {
+  eyebrow: "Acesso",
+  title: "Entrar no Manutencore",
+  description:
+    "Acompanhe manuten\u00e7\u00f5es, ordens e alertas da sua opera\u00e7\u00e3o em um \u00fanico painel.",
+  remember: "Manter sess\u00e3o ativa",
+  forgotPassword: "Esqueci minha senha",
+  noAccount: "Ainda n\u00e3o tem conta?",
+  createCompany: "Criar empresa",
+  seedUser: "Usu\u00e1rio inicial",
+  passwordLabel: "Senha",
+} as const
 
-    return (
-        <GuestLayout>
-            <Head title="Log in" />
+export default function Login({ status, canResetPassword, demoAccess }: LoginProps) {
+  const { data, setData, post, processing, errors, reset } = useForm({
+    email: "",
+    password: "",
+    remember: false,
+  })
 
-            {status && (
-                <div className="mb-4 text-sm font-medium text-green-600">
-                    {status}
-                </div>
+  const submit: FormEventHandler = (event) => {
+    event.preventDefault()
+
+    post(route("login"), {
+      onFinish: () => reset("password"),
+    })
+  }
+
+  return (
+    <GuestLayout>
+      <Head title="Entrar" />
+
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">{copy.eyebrow}</p>
+          <h1 className="text-2xl font-semibold text-foreground">{copy.title}</h1>
+          <p className="text-sm leading-6 text-muted-foreground">{copy.description}</p>
+        </div>
+
+        {status ? (
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+            {status}
+          </div>
+        ) : null}
+
+        <form onSubmit={submit} className="space-y-5">
+          <div className="space-y-2">
+            <InputLabel htmlFor="email" value="E-mail" />
+            <TextInput
+              id="email"
+              type="email"
+              name="email"
+              value={data.email}
+              autoComplete="username"
+              isFocused
+              onChange={(event) => setData("email", event.target.value)}
+            />
+            <InputError message={errors.email} />
+          </div>
+
+          <div className="space-y-2">
+            <InputLabel htmlFor="password" value="Senha" />
+            <TextInput
+              id="password"
+              type="password"
+              name="password"
+              value={data.password}
+              autoComplete="current-password"
+              onChange={(event) => setData("password", event.target.value)}
+            />
+            <InputError message={errors.password} />
+          </div>
+
+          <label className="flex items-center gap-3 text-sm text-muted-foreground">
+            <Checkbox
+              name="remember"
+              checked={data.remember}
+              onChange={(event) => setData("remember", event.target.checked)}
+            />
+            {copy.remember}
+          </label>
+
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+            {canResetPassword ? (
+              <Link
+                href={route("password.request")}
+                className="text-sm text-primary underline-offset-4 transition hover:underline"
+              >
+                {copy.forgotPassword}
+              </Link>
+            ) : (
+              <span />
             )}
 
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
+            <PrimaryButton className="w-full sm:w-auto" disabled={processing}>
+              {processing ? "Entrando..." : "Entrar"}
+            </PrimaryButton>
+          </div>
 
-                    <TextInput
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        isFocused={true}
-                        onChange={(e) => setData('email', e.target.value)}
-                    />
+          <div className="border-t border-border pt-4 text-sm text-muted-foreground">
+            {copy.noAccount}{" "}
+            <Link href={route("register")} className="font-medium text-primary underline-offset-4 hover:underline">
+              {copy.createCompany}
+            </Link>
+          </div>
+        </form>
 
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4 block">
-                    <label className="flex items-center">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) =>
-                                setData(
-                                    'remember',
-                                    (e.target.checked || false) as false,
-                                )
-                            }
-                        />
-                        <span className="ms-2 text-sm text-gray-600">
-                            Remember me
-                        </span>
-                    </label>
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        >
-                            Forgot your password?
-                        </Link>
-                    )}
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
-                </div>
-            </form>
-        </GuestLayout>
-    );
+        {demoAccess ? (
+          <div className="rounded-xl border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
+            <p>
+              {copy.seedUser}: <strong className="text-foreground">{demoAccess.email}</strong> | {copy.passwordLabel}:{" "}
+              <strong className="text-foreground">{demoAccess.password}</strong>
+            </p>
+          </div>
+        ) : null}
+      </div>
+    </GuestLayout>
+  )
 }
