@@ -1,16 +1,13 @@
-import { HTMLAttributes } from 'react';
+import { PropsWithChildren } from "react"
 
 export default function InputError({
-    message,
-    className = '',
-    ...props
-}: HTMLAttributes<HTMLParagraphElement> & { message?: string }) {
-    return message ? (
-        <p
-            {...props}
-            className={'text-sm text-red-600 ' + className}
-        >
-            {message}
-        </p>
-    ) : null;
+  message,
+  children,
+  className = "",
+}: PropsWithChildren<{ message?: string | null; className?: string }>) {
+  if (!message && !children) {
+    return null
+  }
+
+  return <p className={`text-sm text-rose-600 ${className}`.trim()}>{message ?? children}</p>
 }
